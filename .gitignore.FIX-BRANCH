@@ -1,0 +1,10 @@
+git config --global alias.done \
+'!f() { set -e; cur=$(git rev-parse --abbrev-ref HEAD); \
+[ "$cur" = "HEAD" ] && { echo "Detached HEAD"; exit 1; }; \
+base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed "s@^origin/@@"); \
+: "${base:=main}"; \
+[ "$cur" = "$base" ] && { echo "Already on $base"; exit 1; }; \
+git diff --quiet || { echo "Uncommitted changes. Commit/stash first."; exit 1; }; \
+git fetch origin; git rebase origin/$base; git switch $base; git pull --ff-only origin $base; \
+git merge --ff-only $cur; git push origin $base; git branch -d $cur; git push origin --delete $cur; \
+echo "Merged $cur → $base and deleted branch locally/remotely."; }; f'
